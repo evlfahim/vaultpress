@@ -52,7 +52,7 @@ function detectIncludes(body: string): string[] {
   let m: RegExpExecArray | null;
   while ((m = re.exec(body))) {
     const target = m[1]!.trim();
-    if (target) out.push(target);
+    if (target && /\.md$/i.test(target)) out.push(target);
   }
   return out;
 }
