@@ -2,7 +2,8 @@ import { mkdir, readFile, copyFile, writeFile, readdir, rm } from 'node:fs/promi
 import { join, dirname, relative } from 'node:path';
 import { scanVault, type ScannedNote } from './scanner';
 import { renderVault, type RenderedNote } from './renderer';
-import { getTheme, renderPage, buildVaultToc, type ThemeName } from './theme';
+import { getTheme, renderPage, buildVaultToc, extractHeadings, type ThemeName } from './theme';
+import { processImages, type RemoteUploader, type MermaidOptions } from './images';
 
 export interface BuildOptions {
   vaultPath: string;
@@ -11,6 +12,8 @@ export interface BuildOptions {
   includeDrafts?: boolean; // include draft notes (default false)
   includePrivate?: boolean; // include private notes (default false)
   siteTitle?: string;
+  upload?: RemoteUploader;
+  mermaid?: MermaidOptions;
 }
 
 export interface BuildResult {
@@ -19,6 +22,7 @@ export interface BuildResult {
   assets: string[];
   searchIndex: SearchEntry[];
   cycles: string[][];
+  warnings: string[];
 }
 
 export interface SearchEntry {
@@ -80,27 +84,6 @@ function htmlPathFor(notePath: string): string {
   return notePath.replace(/\.md$/i, '.html');
 }
 
-async function copyAssets(vaultPath: string, outDir: string, rendered: RenderedNote[]): Promise<string[]> {
-  const copied: string[] = [];
-  const seen = new Set<string>();
-  for (const note of rendered) {
-    for (const img of note.images) {
-      if (seen.has(img)) continue;
-      seen.add(img);
-      const src = join(vaultPath, img);
-      const dest = join(outDir, 'assets', img);
-      try {
-        await mkdir(dirname(dest), { recursive: true });
-        await copyFile(src, dest);
-        copied.push(`assets/${img}`);
-      } catch {
-        // missing asset: skip (broken image link left as-is)
-      }
-    }
-  }
-  return copied;
-}
-
 function rewriteLinks(html: string, notePath: string): string {
   const dir = notePath.includes('/') ? notePath.slice(0, notePath.lastIndexOf('/')) : '';
   const depth = dir ? dir.split('/').length : 0;
@@ -111,25 +94,48 @@ function rewriteLinks(html: string, notePath: string): string {
   });
 }
 
-function rewriteImageSrcs(html: string, notePath: string): string {
-  // rewrite relative image srcs to assets/<path>
+function resolveVaultPath(target: string, fromPath: string): string {
+  const dir = fromPath.includes('/') ? fromPath.slice(0, fromPath.lastIndexOf('/')) : '';
+  const raw = target.startsWith('/') ? target.slice(1) : dir ? `${dir}/${target}` : target;
+  const parts: string[] = [];
+  for (const p of raw.split('/')) {
+    if (p === '' || p === '.') continue;
+    if (p === '..') parts.pop();
+    else parts.push(p);
+  }
+  return parts.join('/');
+}
+
+function rewriteImageSrcs(html: string, notePath: string, rewrites?: Map<string, string>): string {
+  // rewrite relative image srcs to assets/<path> (or remote URL if uploaded)
   return html.replace(/(<img[^>]+src=")([^"]+)(")/g, (_, pre, src, post) => {
     if (/^(https?:)?\/\//.test(src) || src.startsWith('data:') || src.startsWith('assets/')) return `${pre}${src}${post}`;
+    const vaultRel = resolveVaultPath(src, notePath);
+    const remote = rewrites?.get(vaultRel);
+    if (remote) return `${pre}${remote}${post}`;
     const dir = notePath.includes('/') ? notePath.slice(0, notePath.lastIndexOf('/')) : '';
-    const raw = src.startsWith('/') ? src.slice(1) : dir ? `${dir}/${src}` : src;
-    const parts: string[] = [];
-    for (const p of raw.split('/')) {
-      if (p === '' || p === '.') continue;
-      if (p === '..') parts.pop();
-      else parts.push(p);
-    }
     const depth = dir ? dir.split('/').length : 0;
-    return `${pre}${'../'.repeat(depth)}assets/${parts.join('/')}${post}`;
+    return `${pre}${'../'.repeat(depth)}assets/${vaultRel}${post}`;
+  });
+}
+
+function replaceMermaidBlocks(html: string, notePath: string, mermaidImages: { index: number; dest: string }[]): string {
+  if (mermaidImages.length === 0) return html;
+  const byIndex = new Map(mermaidImages.map((m) => [m.index, m.dest]));
+  const dir = notePath.includes('/') ? notePath.slice(0, notePath.lastIndexOf('/')) : '';
+  const depth = dir ? dir.split('/').length : 0;
+  const prefix = '../'.repeat(depth);
+  let i = 0;
+  return html.replace(/<pre><code class="language-mermaid">[\s\S]*?<\/code><\/pre>/g, () => {
+    const dest = byIndex.get(i++);
+    if (!dest) return '';
+    const src = /^(https?:)?\/\//.test(dest) || dest.startsWith('data:') ? dest : `${prefix}${dest}`;
+    return `<figure class="vp-mermaid"><img src="${src}" alt="Mermaid diagram"></figure>`;
   });
 }
 
 export async function buildSite(options: BuildOptions): Promise<BuildResult> {
-  const { vaultPath, outDir, theme = 'default', includeDrafts = false, includePrivate = false, siteTitle } = options;
+  const { vaultPath, outDir, theme = 'default', includeDrafts = false, includePrivate = false, siteTitle, upload, mermaid } = options;
   const { notes, cycles } = await scanVault(vaultPath);
   const visible = notes.filter((n) => {
     if (n.status === 'private') return includePrivate;
@@ -138,7 +144,9 @@ export async function buildSite(options: BuildOptions): Promise<BuildResult> {
   });
 
   const rendered = await renderVault(visible, vaultPath);
-  const assets = await copyAssets(vaultPath, outDir, rendered);
+  const pipeline = await processImages({ vaultPath, outDir, rendered, upload, mermaid });
+  const assets = pipeline.assets;
+  const warnings = pipeline.warnings;
 
   const vaultToc = buildVaultToc(visible);
   const title = siteTitle ?? 'VaultPress';
@@ -149,7 +157,11 @@ export async function buildSite(options: BuildOptions): Promise<BuildResult> {
     const htmlPath = htmlPathFor(note.path);
     const dest = join(outDir, htmlPath);
     await mkdir(dirname(dest), { recursive: true });
-    const bodyHtml = rewriteLinks(rewriteImageSrcs(note.html, note.path), note.path);
+    const noteMermaid = pipeline.mermaidImages.filter((m) => m.notePath === note.path);
+    const bodyHtml = rewriteLinks(
+      replaceMermaidBlocks(rewriteImageSrcs(note.html, note.path, pipeline.rewrites), note.path, noteMermaid),
+      note.path,
+    );
     const depth = htmlPath.split('/').length - 1;
     const rel = '../'.repeat(depth) + 'search-index.json';
     const tocBase = '../'.repeat(depth);
@@ -160,6 +172,7 @@ export async function buildSite(options: BuildOptions): Promise<BuildResult> {
       vaultToc,
       vaultTocBase: tocBase,
       currentPath: htmlPath,
+      noteToc: extractHeadings(bodyHtml),
       extraHead: `<style>${SEARCH_CSS}</style><script>${SEARCH_JS}</script>`,
     });
     const withSearch = page.replace(
@@ -195,7 +208,7 @@ export async function buildSite(options: BuildOptions): Promise<BuildResult> {
 
   await writeFile(join(outDir, 'search-index.json'), JSON.stringify(searchIndex, null, 2), 'utf8');
 
-  return { outDir, pages, assets, searchIndex, cycles };
+  return { outDir, pages, assets, searchIndex, cycles, warnings };
 }
 
 function escapeHtml(s: string): string {

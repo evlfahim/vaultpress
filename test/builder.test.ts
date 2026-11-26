@@ -73,3 +73,24 @@ describe('search index hrefs', () => {
     expect(result.searchIndex.map((e) => e.path).sort()).toEqual(['note1.html', 'note2.html', 'sub/nested.html']);
   });
 });
+
+describe('image pipeline wiring', () => {
+  it('renders per-note TOC and mermaid images', async () => {
+    const vault = await mkdtemp(join(tmpdir(), 'vp-pipe-'));
+    const out = join(tmpdir(), `vp-pipe-out-${Date.now()}`);
+    await writeFile(join(vault, 'a.md'), '---\npublished: true\n---\n# Title\n\n## Section\n\n```mermaid\ngraph TD; A-->B\n```\n');
+    const pngPath = join(vault, 'diagram.png');
+    await writeFile(pngPath, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    const result = await buildSite({
+      vaultPath: vault, outDir: out,
+      mermaid: { enabled: true, render: async () => pngPath },
+    });
+    const html = await readFile(join(out, 'a.html'), 'utf8');
+    expect(html).toContain('vp-toc');
+    expect(html).toContain('Section');
+    expect(html).toContain('vp-mermaid');
+    expect(result.warnings).toBeDefined();
+    await rm(vault, { recursive: true, force: true });
+    await rm(out, { recursive: true, force: true });
+  });
+});
