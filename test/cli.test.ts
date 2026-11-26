@@ -9,7 +9,7 @@ beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'vp-cli-'));
   await mkdir(join(dir, 'notes'), { recursive: true });
   await writeFile(join(dir, 'notes', 'a.md'), '---\ntitle: A\npublished: true\n---\n# A\n');
-  await writeFile(join(dir, 'notes', 'b.md'), '---\nstatus: draft\n---\n# B\n');
+  await writeFile(join(dir, 'notes', 'b.md'), '---\ndraft: true\n---\n# B\n');
 });
 afterEach(async () => { await rm(dir, { recursive: true, force: true }); });
 

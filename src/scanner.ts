@@ -88,27 +88,44 @@ function findCycles(notes: ScannedNote[]): string[][] {
   const byPath = new Map(notes.map((n) => [n.path, n]));
   const cycles: string[][] = [];
   const reported = new Set<string>();
-  for (const note of notes) {
-    const seen = new Map<string, number>();
-    let cur: string | undefined = note.path;
-    let hops = 0;
-    while (cur && hops < 1000) {
-      const idx = seen.get(cur);
-      if (idx !== undefined) {
-        const cycle = [...seen.keys()].slice(idx);
-        const key = [...cycle].sort().join('|');
-        if (!reported.has(key)) {
-          reported.add(key);
-          cycles.push(cycle);
-        }
-        break;
-      }
-      seen.set(cur, seen.size);
+  const WHITE = 0, GRAY = 1, BLACK = 2;
+  const color = new Map<string, number>();
+  const stack: string[] = [];
+
+  function dfs(start: string) {
+    const stackLocal: string[] = [];
+    const path = new Set<string>();
+    const visit = (cur: string) => {
+      color.set(cur, GRAY);
+      stackLocal.push(cur);
+      path.add(cur);
       const n = byPath.get(cur);
-      if (!n || n.includes.length === 0) break;
-      cur = n.includes[0];
-      hops++;
-    }
+      if (n) {
+        for (const inc of n.includes) {
+          if (!byPath.has(inc)) continue;
+          const c = color.get(inc) ?? WHITE;
+          if (c === WHITE) {
+            visit(inc);
+          } else if (c === GRAY && path.has(inc)) {
+            const idx = stackLocal.indexOf(inc);
+            const cycle = stackLocal.slice(idx);
+            const key = [...cycle].sort().join('|');
+            if (!reported.has(key)) {
+              reported.add(key);
+              cycles.push(cycle);
+            }
+          }
+        }
+      }
+      stackLocal.pop();
+      path.delete(cur);
+      color.set(cur, BLACK);
+    };
+    visit(start);
+  }
+
+  for (const note of notes) {
+    if ((color.get(note.path) ?? WHITE) === WHITE) dfs(note.path);
   }
   return cycles;
 }
@@ -124,9 +141,9 @@ export async function scanVault(vaultPath: string): Promise<ScanResult> {
     const { data, body } = parseFrontmatter(raw);
     const status: NoteStatus = data.private === true
       ? 'private'
-      : data.published === true
-        ? 'published'
-        : 'draft';
+      : data.draft === true || data.published === false
+        ? 'draft'
+        : 'published';
     const includes = detectIncludes(body).map((t) => resolveInclude(t, rel));
     notes.push({
       path: rel,

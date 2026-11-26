@@ -47,5 +47,5 @@ Obsidian plugin: the core engine (vault scanning, markdown rendering, theme appl
 - [x] 14. Write README with install, CLI usage, plugin install, and how to turn the core into a plugin/CLI
 - [x] 15. Fix search-index hrefs to be site-root-relative or relative to the current page, and make sidebar nav/search index use the same draft/private filtering as the build.
 - [x] 16. Wire the image pipeline (copyLocalImages, mermaid-to-PNG, remote-upload hooks) into the builder and pass noteToc into renderPage so per-note TOCs render.
-- [ ] 17. Align scanner classification with the README (absence of draft/private flags = published) and fix findCycles to follow all includes, not just includes[0].
+- [x] 17. Align scanner classification with the README (absence of draft/private flags = published) and fix findCycles to follow all includes, not just includes[0].
 - [ ] 18. Make syncPull import pushed HTML/assets (or round-trip .md/.html) and replace the hardcoded PDF pageCount with a real count.
