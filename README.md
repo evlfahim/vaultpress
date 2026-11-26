@@ -1,8 +1,26 @@
 # VaultPress
 
-Local-first Obsidian publishing engine: turn a vault into a themed, searchable static site or PDF.
+Turn an Obsidian vault into a beautiful, searchable static site or PDF — one command, no paid services.
 
-VaultPress is a framework-agnostic TypeScript core (vault scanning, markdown rendering, themes, TOC, static-site build, PDF export, image pipeline, sync, scheduler, watch/serve) wrapped in a thin Obsidian plugin and a CLI. No paid services; output is plain HTML/CSS/JS.
+![Desktop](docs/screenshots/desktop.png)
+![Mobile](docs/screenshots/mobile.png)
+
+VaultPress is a local-first publishing engine: a framework-agnostic TypeScript core (vault scanning, markdown rendering, themes, TOC, static-site build, PDF export, image pipeline, sync, scheduler, watch/serve) wrapped in a thin Obsidian plugin and a CLI. Output is plain HTML/CSS/JS — no servers, no accounts, no SaaS.
+
+## Why VaultPress
+
+Existing tools export raw markdown or push files; VaultPress produces a finished, themed, searchable site/PDF in one step.
+
+| Capability | VaultPress | Raw markdown exporters | obsidian-blog / markdown-blogger style tools |
+| --- | --- | --- | --- |
+| Finished themed site (not raw files) | ✅ | ❌ | Partial |
+| Client-side search index | ✅ | ❌ | ❌ |
+| PDF export with TOC + page numbers | ✅ | ❌ | ❌ |
+| Scheduled/recurring exports | ✅ | ❌ | ❌ |
+| Frontmatter draft/private gating | ✅ | Ad hoc | Ad hoc |
+| Image/mermaid pipeline (first-class) | ✅ | Bolted on | Bolted on |
+| Watch + serve local preview | ✅ | ❌ | ❌ |
+| Two-way push/pull sync | ✅ | ❌ | Partial |
 
 ## Features
 
@@ -92,10 +110,10 @@ The core (`src/`) is framework-agnostic TypeScript with zero Obsidian imports. T
 3. Keep all logic in the core; the front-end only wires UI to the API.
 4. Build with esbuild (`npm run build`, `npm run build:plugin`) and typecheck with `tsc`.
 
-## Development
+## Tests
 
 ```sh
-npm test          # vitest
+npm test          # vitest (unit + e2e against fixture vaults)
 npm run typecheck # core typecheck
 npm run typecheck:plugin
 npm run build     # esbuild bundle (dist/index.js + dist/cli.js)
