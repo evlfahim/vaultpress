@@ -98,15 +98,23 @@ export async function syncPush(options: PushOptions): Promise<PushResult> {
   }
 }
 
-/** Import markdown files from an external project folder into the vault. */
+/** Import pushed files (markdown, HTML, and assets) from an external project folder into the vault. */
 export async function syncPull(options: PullOptions): Promise<PullResult> {
   const { targetDir, vaultPath, overwrite = false } = options;
   const files: string[] = [];
   const skipped: string[] = [];
 
-  const mdFiles: string[] = [];
-  await walkFiles(targetDir, targetDir, mdFiles);
-  for (const rel of mdFiles.filter((f) => f.toLowerCase().endsWith('.md')).sort()) {
+  const all: string[] = [];
+  await walkFiles(targetDir, targetDir, all);
+  const importable = all
+    .filter((f) => f !== MANIFEST)
+    .filter((f) => {
+      const lower = f.toLowerCase();
+      return lower.endsWith('.md') || lower.endsWith('.html') || !lower.endsWith('.json');
+    })
+    .sort();
+
+  for (const rel of importable) {
     const dest = join(vaultPath, rel);
     try {
       await access(dest);

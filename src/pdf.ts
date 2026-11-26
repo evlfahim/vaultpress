@@ -17,7 +17,7 @@ export interface PdfOptions {
 export interface PdfResult {
   htmlPath: string;
   pdfPath: string | null;
-  pageCount: number;
+  pageCount: number | null; // real page count when a headless renderer produced the PDF; null otherwise
   noteCount: number;
   headless: boolean;
   reason?: string;
@@ -90,7 +90,13 @@ ${noteSections}
   return { html, noteCount: rendered.length };
 }
 
-async function tryHeadlessPdf(htmlPath: string, pdfPath: string): Promise<{ ok: boolean; reason?: string }> {
+function countPdfPages(buf: Buffer): number {
+  const text = buf.toString('latin1');
+  const matches = text.match(/\/Type\s*\/Page(?!s)/g);
+  return matches ? matches.length : 0;
+}
+
+async function tryHeadlessPdf(htmlPath: string, pdfPath: string): Promise<{ ok: boolean; reason?: string; pageCount?: number }> {
   // Optional headless renderer: puppeteer or playwright if installed.
   try {
     const mod = await import('puppeteer' as string).catch(() => null) as any;
@@ -100,11 +106,13 @@ async function tryHeadlessPdf(htmlPath: string, pdfPath: string): Promise<{ ok: 
       try {
         const page = await browser.newPage();
         await page.goto(`file://${htmlPath}`, { waitUntil: 'networkidle0' });
-        await page.pdf({ path: pdfPath, format: 'A4', printBackground: true });
+        const buf = await page.pdf({ format: 'A4', printBackground: true });
+        const data = Buffer.isBuffer(buf) ? buf : Buffer.from(buf);
+        await writeFile(pdfPath, data);
+        return { ok: true, pageCount: countPdfPages(data) };
       } finally {
         await browser.close();
       }
-      return { ok: true };
     }
   } catch { /* fall through */ }
   try {
@@ -114,11 +122,13 @@ async function tryHeadlessPdf(htmlPath: string, pdfPath: string): Promise<{ ok: 
       try {
         const page = await browser.newPage();
         await page.goto(`file://${htmlPath}`, { waitUntil: 'networkidle' });
-        await page.pdf({ path: pdfPath, format: 'A4', printBackground: true });
+        const buf = await page.pdf({ format: 'A4', printBackground: true });
+        const data = Buffer.isBuffer(buf) ? buf : Buffer.from(buf);
+        await writeFile(pdfPath, data);
+        return { ok: true, pageCount: countPdfPages(data) };
       } finally {
         await browser.close();
       }
-      return { ok: true };
     }
   } catch { /* fall through */ }
   return { ok: false, reason: 'No headless renderer available (install puppeteer or playwright); print-ready HTML written instead.' };
@@ -135,7 +145,7 @@ export async function exportPdf(options: PdfOptions): Promise<PdfResult> {
   return {
     htmlPath,
     pdfPath: headless.ok ? pdfPath : null,
-    pageCount: noteCount + 2, // cover + toc + one page per note (approx)
+    pageCount: headless.ok ? (headless.pageCount ?? null) : null,
     noteCount,
     headless: headless.ok,
     reason: headless.reason,

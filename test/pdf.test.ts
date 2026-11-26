@@ -49,3 +49,15 @@ describe('exportPdf', () => {
     expect(res.pdfPath === null || typeof res.pdfPath === 'string').toBe(true);
   });
 });
+
+describe('exportPdf pageCount', () => {
+  it('reports null pageCount when no headless renderer is available', async () => {
+    const res = await exportPdf({ vaultPath: vault, outDir: out });
+    if (!res.headless) {
+      expect(res.pageCount).toBeNull();
+    } else {
+      expect(typeof res.pageCount).toBe('number');
+      expect(res.pageCount!).toBeGreaterThan(0);
+    }
+  });
+});

@@ -61,3 +61,18 @@ describe('syncPull', () => {
     expect(content).toContain('Changed');
   });
 });
+
+describe('sync round-trip', () => {
+  it('push then pull imports pushed HTML and assets back', async () => {
+    await syncPush({ vaultPath: vault, targetDir: target });
+    const vault2 = await mkdtemp(join(tmpdir(), 'vp-sync-vault2-'));
+    try {
+      const r = await syncPull({ targetDir: target, vaultPath: vault2 });
+      expect(r.files).toContain('note1.html');
+      expect(r.files).toContain('index.html');
+      await access(join(vault2, 'note1.html'));
+    } finally {
+      await rm(vault2, { recursive: true, force: true });
+    }
+  });
+});
