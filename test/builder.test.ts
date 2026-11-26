@@ -61,3 +61,15 @@ describe('buildSite', () => {
     expect(result.pages).not.toContain('private.html');
   });
 });
+
+describe('search index hrefs', () => {
+  it('emits prefix-relative hrefs in search JS and root-relative index paths', async () => {
+    const result = await buildSite({ vaultPath: vault, outDir: out });
+    const nested = await readFile(join(out, 'sub', 'nested.html'), 'utf8');
+    expect(nested).toContain('data-search-index="../search-index.json"');
+    expect(nested).toContain('prefix + e.path');
+    const index = JSON.parse(await readFile(join(out, 'search-index.json'), 'utf8'));
+    expect(index.every((e: any) => !e.path.startsWith('../'))).toBe(true);
+    expect(result.searchIndex.map((e) => e.path).sort()).toEqual(['note1.html', 'note2.html', 'sub/nested.html']);
+  });
+});

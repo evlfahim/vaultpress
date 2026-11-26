@@ -100,7 +100,6 @@ export interface VaultTocEntry { path: string; title: string; }
 
 export function buildVaultToc(notes: ScannedNote[]): VaultTocEntry[] {
   return notes
-    .filter((n) => n.status === 'published')
     .map((n) => ({ path: n.path, title: n.title }))
     .sort((a, b) => a.path.localeCompare(b.path));
 }

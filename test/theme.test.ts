@@ -18,13 +18,13 @@ describe('theme engine', () => {
     expect(withIds).toContain('<h1 id="hello-world">');
   });
 
-  it('builds vault TOC from published notes only', () => {
+  it('builds vault TOC from the given notes (caller filters visibility)', () => {
     const toc = buildVaultToc([
       { path: 'b.md', title: 'B', status: 'published', includes: [], frontmatter: {}, body: '' },
       { path: 'a.md', title: 'A', status: 'draft', includes: [], frontmatter: {}, body: '' },
-      { path: 'c.md', title: 'C', status: 'published', includes: [], frontmatter: {}, body: '' },
+      { path: 'c.md', title: 'C', status: 'private', includes: [], frontmatter: {}, body: '' },
     ]);
-    expect(toc.map((t) => t.path)).toEqual(['b.md', 'c.md']);
+    expect(toc.map((t) => t.path)).toEqual(['a.md', 'b.md', 'c.md']);
   });
 
   it('renders a full page with theme CSS and TOC', () => {

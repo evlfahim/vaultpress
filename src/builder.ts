@@ -34,7 +34,9 @@ const SEARCH_JS = `
   var results = document.getElementById('vp-search-results');
   if (!input || !results) return;
   var index = [];
-  fetch(document.body.getAttribute('data-search-index') || 'search-index.json').then(function (r) { return r.json(); }).then(function (d) { index = d; }).catch(function () {});
+  var indexUrl = document.body.getAttribute('data-search-index') || 'search-index.json';
+  var prefix = indexUrl.replace(/search-index\.json$/, '');
+  fetch(indexUrl).then(function (r) { return r.json(); }).then(function (d) { index = d; }).catch(function () {});
   function esc(s) { return s.replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   input.addEventListener('input', function () {
     var q = input.value.trim().toLowerCase();
@@ -43,7 +45,7 @@ const SEARCH_JS = `
       return (e.title + ' ' + e.excerpt + ' ' + e.headings.join(' ')).toLowerCase().indexOf(q) !== -1;
     }).slice(0, 20);
     results.innerHTML = hits.map(function (e) {
-      return '<a href="' + esc(e.path) + '"><strong>' + esc(e.title) + '</strong><br><small>' + esc(e.excerpt) + '</small></a>';
+      return '<a href="' + esc(prefix + e.path) + '"><strong>' + esc(e.title) + '</strong><br><small>' + esc(e.excerpt) + '</small></a>';
     }).join('') || '<p class="vp-no-results">No results</p>';
   });
 })();
