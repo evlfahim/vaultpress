@@ -37,7 +37,7 @@ Obsidian plugin: the core engine (vault scanning, markdown rendering, theme appl
 - [x] 4. Implement theme engine: theme presets (default/minimal/dark), CSS injection, per-note and per-vault TOC generation
 - [x] 5. Implement static site builder: HTML pages, navigation, client-side search index, asset copying
 - [x] 6. Implement PDF export: render pages to print-ready HTML with TOC and page numbers, export via headless renderer
-- [ ] 7. Implement image pipeline: copy local images, optional mermaid-to-PNG, optional remote upload hook interface
+- [x] 7. Implement image pipeline: copy local images, optional mermaid-to-PNG, optional remote upload hook interface
 - [ ] 8. Implement push/pull sync with external static-site project folders (Astro/Next/Hugo-style)
 - [ ] 9. Implement export scheduler: on-change/daily/weekly triggers with a local state file
 - [ ] 10. Implement watch + serve mode for local preview
