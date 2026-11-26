@@ -105,8 +105,8 @@ export function buildVaultToc(notes: ScannedNote[]): VaultTocEntry[] {
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 
-export function renderVaultTocHtml(entries: VaultTocEntry[]): string {
-  const items = entries.map((e) => `<li><a href="${e.path.replace(/\.md$/i, '.html')}">${e.title}</a></li>`).join('\n');
+export function renderVaultTocHtml(entries: VaultTocEntry[], base = ''): string {
+  const items = entries.map((e) => `<li><a href="${base}${e.path.replace(/\.md$/i, '.html')}">${e.title}</a></li>`).join('\n');
   return `<nav class="vp-nav" aria-label="Vault"><ul>${items}</ul></nav>`;
 }
 
@@ -117,12 +117,13 @@ export interface PageOptions {
   vaultToc?: VaultTocEntry[];
   noteToc?: TocEntry[];
   currentPath?: string;
+  vaultTocBase?: string;
   extraHead?: string;
 }
 
 export function renderPage(opts: PageOptions): string {
   const theme = getTheme(opts.theme);
-  const vaultTocHtml = opts.vaultToc ? renderVaultTocHtml(opts.vaultToc) : '';
+  const vaultTocHtml = opts.vaultToc ? renderVaultTocHtml(opts.vaultToc, opts.vaultTocBase ?? '') : '';
   const noteTocHtml = opts.noteToc ? renderTocHtml(opts.noteToc) : '';
   const body = injectHeadingIds(opts.bodyHtml);
   return `<!DOCTYPE html>
