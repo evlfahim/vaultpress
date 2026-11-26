@@ -32,7 +32,7 @@ Obsidian plugin: the core engine (vault scanning, markdown rendering, theme appl
 
 ## Steps
 - [x] 1. Scaffold TypeScript project (package.json, tsconfig, esbuild, Vitest) and write a failing test for vault scanning
-- [ ] 2. Implement core vault scanner: walk vault, parse frontmatter, classify notes (published/draft/private), detect includes and cycle-check them
+- [x] 2. Implement core vault scanner: walk vault, parse frontmatter, classify notes (published/draft/private), detect includes and cycle-check them
 - [ ] 3. Implement markdown renderer: wiki-links, [[includes]] inlining, title detection, mermaid detection, image detection
 - [ ] 4. Implement theme engine: theme presets (default/minimal/dark), CSS injection, per-note and per-vault TOC generation
 - [ ] 5. Implement static site builder: HTML pages, navigation, client-side search index, asset copying
