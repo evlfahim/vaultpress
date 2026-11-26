@@ -5,3 +5,4 @@ export * from './builder';
 export * from './pdf';
 export * from './images';
 export * from './sync';
+export * from './scheduler';

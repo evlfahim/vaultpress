@@ -39,7 +39,7 @@ Obsidian plugin: the core engine (vault scanning, markdown rendering, theme appl
 - [x] 6. Implement PDF export: render pages to print-ready HTML with TOC and page numbers, export via headless renderer
 - [x] 7. Implement image pipeline: copy local images, optional mermaid-to-PNG, optional remote upload hook interface
 - [x] 8. Implement push/pull sync with external static-site project folders (Astro/Next/Hugo-style)
-- [ ] 9. Implement export scheduler: on-change/daily/weekly triggers with a local state file
+- [x] 9. Implement export scheduler: on-change/daily/weekly triggers with a local state file
 - [ ] 10. Implement watch + serve mode for local preview
 - [ ] 11. Build CLI (vaultpress build/serve/export/schedule) over the core API
 - [ ] 12. Wrap core as Obsidian plugin: commands, settings tab, status bar, thin UI only
