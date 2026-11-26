@@ -1,0 +1,8 @@
+{
+  "id": "vaultpress",
+  "name": "VaultPress",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Turn your vault into a themed, searchable static site or PDF",
+  "author": "VaultPress"
+}

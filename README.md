@@ -34,3 +34,17 @@ npm test          # vitest
 npm run typecheck
 npm run build     # esbuild bundle (dist/index.js + dist/cli.js)
 ```
+
+## Obsidian plugin
+
+The plugin lives in `plugin/` and wraps the core engine as a thin UI layer (commands, settings tab, status bar).
+
+Build:
+
+```sh
+npm run build:plugin   # bundles plugin/main.ts -> dist/plugin/main.js
+```
+
+Install: copy `dist/plugin/main.js`, `plugin/manifest.json`, and `plugin/styles.css` into `<vault>/.obsidian/plugins/vaultpress/`, then enable "VaultPress" in Obsidian's community plugins settings.
+
+Commands: Build static site, Export PDF, Build current note (PDF), Run scheduled job. Settings tab exposes theme, title, draft/private inclusion, output folders, and schedule trigger/action.
