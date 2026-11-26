@@ -44,4 +44,4 @@ Obsidian plugin: the core engine (vault scanning, markdown rendering, theme appl
 - [x] 11. Build CLI (vaultpress build/serve/export/schedule) over the core API
 - [x] 12. Wrap core as Obsidian plugin: commands, settings tab, status bar, thin UI only
 - [x] 13. Add end-to-end tests (build a fixture vault, assert HTML/PDF/search output) and CI
-- [ ] 14. Write README with install, CLI usage, plugin install, and how to turn the core into a plugin/CLI
+- [x] 14. Write README with install, CLI usage, plugin install, and how to turn the core into a plugin/CLI
