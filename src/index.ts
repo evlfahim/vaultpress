@@ -6,3 +6,4 @@ export * from './pdf';
 export * from './images';
 export * from './sync';
 export * from './scheduler';
+export * from './watch';
