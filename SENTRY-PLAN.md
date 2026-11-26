@@ -31,7 +31,7 @@ TypeScript + Node.js (core engine), esbuild for bundling, Vitest for tests, plai
 Obsidian plugin: the core engine (vault scanning, markdown rendering, theme application, TOC generation, PDF export, scheduling) lives in a framework-agnostic TypeScript package with zero Obsidian imports; the plugin is a thin UI layer (commands, settings tab, status bar) that calls the core via its public API, so the same core can be driven by a CLI or CI.
 
 ## Steps
-- [ ] 1. Scaffold TypeScript project (package.json, tsconfig, esbuild, Vitest) and write a failing test for vault scanning
+- [x] 1. Scaffold TypeScript project (package.json, tsconfig, esbuild, Vitest) and write a failing test for vault scanning
 - [ ] 2. Implement core vault scanner: walk vault, parse frontmatter, classify notes (published/draft/private), detect includes and cycle-check them
 - [ ] 3. Implement markdown renderer: wiki-links, [[includes]] inlining, title detection, mermaid detection, image detection
 - [ ] 4. Implement theme engine: theme presets (default/minimal/dark), CSS injection, per-note and per-vault TOC generation
