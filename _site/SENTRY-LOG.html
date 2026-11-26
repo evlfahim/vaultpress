@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENTRY-LOG</title>
+<style>
+:root { --vp-bg: #ffffff; --vp-fg: #1f2328; --vp-muted: #57606a; --vp-accent: #2563eb; --vp-border: #d0d7de; --vp-code-bg: #f6f8fa; --vp-header-bg: #f6f8fa; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--vp-bg); color: var(--vp-fg); line-height: 1.65; }
+.vp-layout { display: flex; max-width: 1200px; margin: 0 auto; }
+.vp-sidebar { width: 260px; flex-shrink: 0; padding: 24px 16px; border-right: 1px solid var(--vp-border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.vp-main { flex: 1; padding: 24px 40px; min-width: 0; }
+.vp-sidebar h1 { font-size: 1.1rem; margin: 0 0 16px; }
+.vp-nav a { display: block; padding: 4px 8px; color: var(--vp-fg); text-decoration: none; border-radius: 6px; font-size: 0.9rem; }
+.vp-nav a:hover { background: var(--vp-code-bg); color: var(--vp-accent); }
+.vp-toc { font-size: 0.85rem; color: var(--vp-muted); margin: 0 0 24px; padding-left: 18px; }
+.vp-toc a { color: var(--vp-muted); text-decoration: none; }
+.vp-toc a:hover { color: var(--vp-accent); }
+h1, h2, h3, h4, h5, h6 { line-height: 1.3; margin-top: 1.6em; }
+h1 { border-bottom: 1px solid var(--vp-border); padding-bottom: 0.3em; }
+code { background: var(--vp-code-bg); padding: 2px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre { background: var(--vp-code-bg); padding: 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 4px solid var(--vp-accent); margin: 0; padding: 4px 16px; color: var(--vp-muted); }
+img { max-width: 100%; border-radius: 8px; }
+a { color: var(--vp-accent); }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--vp-border); padding: 6px 10px; }
+
+:root { --vp-accent: #2563eb; }
+.vp-sidebar { background: var(--vp-header-bg); }
+</style>
+<style>
+.vp-search { margin: 0 0 16px; }
+.vp-search input { width: 100%; padding: 8px 10px; border: 1px solid var(--vp-border); border-radius: 6px; background: var(--vp-bg); color: var(--vp-fg); font-size: 0.9rem; }
+.vp-search-results { margin-top: 8px; font-size: 0.85rem; }
+.vp-search-results a { display: block; padding: 6px 8px; border-radius: 6px; text-decoration: none; color: var(--vp-fg); }
+.vp-search-results a:hover { background: var(--vp-code-bg); }
+.vp-search-results small { color: var(--vp-muted); }
+</style><script>
+(function () {
+  var input = document.getElementById('vp-search');
+  var results = document.getElementById('vp-search-results');
+  if (!input || !results) return;
+  var index = [];
+  var indexUrl = document.body.getAttribute('data-search-index') || 'search-index.json';
+  var prefix = indexUrl.replace(/search-index.json$/, '');
+  fetch(indexUrl).then(function (r) { return r.json(); }).then(function (d) { index = d; }).catch(function () {});
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  input.addEventListener('input', function () {
+    var q = input.value.trim().toLowerCase();
+    if (!q) { results.innerHTML = ''; return; }
+    var hits = index.filter(function (e) {
+      return (e.title + ' ' + e.excerpt + ' ' + e.headings.join(' ')).toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 20);
+    results.innerHTML = hits.map(function (e) {
+      return '<a href="' + esc(prefix + e.path) + '"><strong>' + esc(e.title) + '</strong><br><small>' + esc(e.excerpt) + '</small></a>';
+    }).join('') || '<p class="vp-no-results">No results</p>';
+  });
+})();
+</script>
+</head>
+<body data-search-index="search-index.json">
+<div class="vp-layout">
+<aside class="vp-sidebar"><div class="vp-search"><input id="vp-search" type="search" placeholder="Search…" aria-label="Search"><div id="vp-search-results" class="vp-search-results"></div></div><h1>SENTRY-LOG</h1><nav class="vp-nav" aria-label="Vault"><ul><li><a href="node_modules/@codemirror/state/CHANGELOG.html">CHANGELOG</a></li>
+<li><a href="node_modules/@codemirror/state/README.html">@codemirror/state [![NPM version](https://img.shields.io/npm/v/@codemirror/state.svg)](https://www.npmjs.org/package/@codemirror/state)</a></li>
+<li><a href="node_modules/@codemirror/view/CHANGELOG.html">CHANGELOG</a></li>
+<li><a href="node_modules/@codemirror/view/README.html">@codemirror/view [![NPM version](https://img.shields.io/npm/v/@codemirror/view.svg)](https://www.npmjs.org/package/@codemirror/view)</a></li>
+<li><a href="node_modules/@esbuild/linux-x64/README.html">esbuild</a></li>
+<li><a href="node_modules/@jridgewell/sourcemap-codec/README.html">@jridgewell/sourcemap-codec</a></li>
+<li><a href="node_modules/@marijn/find-cluster-break/README.html">@marijn/find-cluster-break</a></li>
+<li><a href="node_modules/@rollup/rollup-linux-x64-gnu/README.html">`@rollup/rollup-linux-x64-gnu`</a></li>
+<li><a href="node_modules/@rollup/rollup-linux-x64-musl/README.html">`@rollup/rollup-linux-x64-musl`</a></li>
+<li><a href="node_modules/@types/codemirror/README.html">Installation</a></li>
+<li><a href="node_modules/@types/estree/README.html">Installation</a></li>
+<li><a href="node_modules/@types/node/README.html">Installation</a></li>
+<li><a href="node_modules/@types/tern/README.html">Installation</a></li>
+<li><a href="node_modules/@vitest/expect/README.html">@vitest/expect</a></li>
+<li><a href="node_modules/@vitest/mocker/README.html">@vitest/mocker</a></li>
+<li><a href="node_modules/@vitest/runner/README.html">@vitest/runner</a></li>
+<li><a href="node_modules/@vitest/snapshot/README.html">@vitest/snapshot</a></li>
+<li><a href="node_modules/@vitest/spy/README.html">@vitest/spy</a></li>
+<li><a href="node_modules/assertion-error/README.html">README</a></li>
+<li><a href="node_modules/cac/README.html">The parsed options will be:</a></li>
+<li><a href="node_modules/chai/README.html">README</a></li>
+<li><a href="node_modules/check-error/README.html">README</a></li>
+<li><a href="node_modules/crelt/README.html">CRELT</a></li>
+<li><a href="node_modules/debug/README.html">debug</a></li>
+<li><a href="node_modules/deep-eql/README.html">README</a></li>
+<li><a href="node_modules/es-module-lexer/README.html">ES Module Lexer</a></li>
+<li><a href="node_modules/esbuild/LICENSE.html">LICENSE</a></li>
+<li><a href="node_modules/esbuild/README.html">esbuild</a></li>
+<li><a href="node_modules/estree-walker/README.html">estree-walker</a></li>
+<li><a href="node_modules/expect-type/README.html">expect-type</a></li>
+<li><a href="node_modules/expect-type/SECURITY.html">Security Policy</a></li>
+<li><a href="node_modules/loupe/README.html">What is loupe?</a></li>
+<li><a href="node_modules/magic-string/README.html">magic-string</a></li>
+<li><a href="node_modules/moment/CHANGELOG.html">CHANGELOG</a></li>
+<li><a href="node_modules/moment/README.html">[Moment.js](https://momentjs.com/)</a></li>
+<li><a href="node_modules/ms/license.html">license</a></li>
+<li><a href="node_modules/ms/readme.html">ms</a></li>
+<li><a href="node_modules/nanoid/README.html">Nano ID</a></li>
+<li><a href="node_modules/obsidian/CHANGELOG.html">Changelog</a></li>
+<li><a href="node_modules/obsidian/LICENSE.html">LICENSE</a></li>
+<li><a href="node_modules/obsidian/README.html">README</a></li>
+<li><a href="node_modules/pathe/README.html">🛣️ pathe</a></li>
+<li><a href="node_modules/pathval/README.html">README</a></li>
+<li><a href="node_modules/picocolors/README.html">picocolors</a></li>
+<li><a href="node_modules/postcss/README.html">PostCSS</a></li>
+<li><a href="node_modules/rollup/LICENSE.html">Rollup core license</a></li>
+<li><a href="node_modules/rollup/README.html">compile to a <script> containing a self-executing function</a></li>
+<li><a href="node_modules/siginfo/README.html">`siginfo`</a></li>
+<li><a href="node_modules/source-map-js/README.html">Source Map JS</a></li>
+<li><a href="node_modules/stackback/README.html">stackback</a></li>
+<li><a href="node_modules/std-env/README.html">std-env</a></li>
+<li><a href="node_modules/style-mod/README.html">style-mod</a></li>
+<li><a href="node_modules/style-mod/src/README.html">style-mod</a></li>
+<li><a href="node_modules/tinybench/README.html">Tinybench 🔎</a></li>
+<li><a href="node_modules/tinyexec/README.html">tinyexec 📟</a></li>
+<li><a href="node_modules/tinypool/README.html">Tinypool - the node.js worker pool 🧵</a></li>
+<li><a href="node_modules/tinyrainbow/README.html">tinyrainbow</a></li>
+<li><a href="node_modules/tinyspy/README.html">tinyspy</a></li>
+<li><a href="node_modules/typescript/README.html">TypeScript</a></li>
+<li><a href="node_modules/typescript/SECURITY.html">SECURITY</a></li>
+<li><a href="node_modules/undici-types/README.html">undici-types</a></li>
+<li><a href="node_modules/vite-node/README.html">README</a></li>
+<li><a href="node_modules/vite/LICENSE.html">Vite core license</a></li>
+<li><a href="node_modules/vite/node_modules/@esbuild/linux-x64/README.html">esbuild</a></li>
+<li><a href="node_modules/vite/node_modules/esbuild/LICENSE.html">LICENSE</a></li>
+<li><a href="node_modules/vite/node_modules/esbuild/README.html">esbuild</a></li>
+<li><a href="node_modules/vite/README.html">vite ⚡</a></li>
+<li><a href="node_modules/vitest/LICENSE.html">Vitest core license</a></li>
+<li><a href="node_modules/vitest/README.html">vitest</a></li>
+<li><a href="node_modules/w3c-keyname/README.html">W3C keyname</a></li>
+<li><a href="node_modules/why-is-node-running/README.html">why-is-node-running</a></li>
+<li><a href="README.html">VaultPress</a></li>
+<li><a href="SENTRY-LOG.html">SENTRY-LOG</a></li>
+<li><a href="SENTRY-PLAN.html">VaultPress</a></li></ul></nav></aside>
+<main class="vp-main">
+
+<article class="vp-content">
+<ul><li>2026-11-26 07:40 Step 1 done: Scaffolded TypeScript project: package.json (esbuild, Vitest, tsc), tsconfig.json (strict ES2022 ESM), vitest.config.ts, src/index.ts + src/scanner.ts stub, and a failing test suite test/scanner.test.ts covering vault walking, frontmatter status classification (published/draft/private), title detection, and <a href="includes.html">includes</a> cycle detection. Verified: npm install, typecheck, esbuild bundle all pass; vitest fails as expected (2 tests failing against the stub).</li><li>2026-11-26 07:41 Step 2 done: Implemented core vault scanner in src/scanner.ts: walks vault recursively (skips dot-dirs, .md files only), parses simple YAML frontmatter (booleans/numbers/quoted strings), classifies notes published/draft/private (private wins, published requires explicit true), detects title from frontmatter/H1/filename, detects ![[includes]] with vault-relative resolution and cycle detection (DFS with reported-set dedup). Tests pass (2/2) and typecheck is clean.</li><li>2026-11-26 07:43 Step 3 done: Implemented src/renderer.ts: markdown-to-HTML renderer (headings, bold/italic, inline code, code blocks, lists, paragraphs), wiki-link conversion to internal .html hrefs with alt-text labels, recursive <a href="includes.html">includes</a> inlining with cycle/depth guards, mermaid block detection, and image detection (markdown + wiki-style, vault-relative resolution, remote/data URLs skipped). Fixed scanner/renderer so non-.md wiki-embeds are treated as images, not includes. Added test/renderer.test.ts (3 tests). All 5 tests pass, typecheck clean, esbuild bundle builds.</li><li>2026-11-26 Step 4 done: theme engine (default/minimal/dark presets, CSS injection, per-note TOC with slug ids, vault TOC, full page renderer). 9 tests pass, typecheck + esbuild clean.</li><li>2026-11-26 07:45 Step 4 done: Implemented src/theme.ts: three theme presets (default/minimal/dark) with CSS variables and full page layout, extractHeadings/renderTocHtml/injectHeadingIds for per-note TOC with slug ids and dedup, buildVaultToc/renderVaultTocHtml for per-vault TOC (published notes only), renderPage/renderNotePage full HTML page builder. Exported from index.ts. Added test/theme.test.ts (4 tests). All 9 tests pass, typecheck and esbuild bundle clean.</li><li>2026-11-26 07:47 Step 5 done: Implemented src/builder.ts: static site builder over the core (scanVault -&gt; renderVault -&gt; themed pages). Features: published-only filtering (drafts/private excluded by default, opt-in flags), per-note HTML pages with sidebar vault TOC, per-note TOC, client-side search (search-index.json + injected search box/JS/CSS, depth-aware relative paths), asset copying (images copied to assets/&lt;vault-path&gt;, srcs rewritten with correct relative prefixes), link rewriting for nested notes, home page with search, cleanOutDir helper. Exported from index.ts. Added test/builder.test.ts (2 tests: full build with nested notes/assets/search index; includeDrafts flag). All 11 tests pass, typecheck and esbuild bundle clean.</li><li>2026-11-26 07:49 Step 6 done: Implemented PDF export in src/pdf.ts: buildPdfHtml renders a print-ready HTML document (cover page, TOC with anchor links, one section per published note, @page CSS with page numbers &quot;Page X of Y&quot; and running document-title header, theme CSS injection, notePath restriction, includeDrafts/includePrivate flags). exportPdf writes print.html and attempts headless PDF via optional puppeteer/playwright (dynamic import, graceful fallback with reason). Exported from index.ts. Added test/pdf.test.ts (3 tests). All 14 tests pass, typecheck and esbuild bundle clean.</li><li>2026-11-26 07:50 Step 7 done: Implemented src/images.ts: copyLocalImages (vault-relative image copy to assets/, missing-asset warnings), uploadAssets (remote upload hook interface returning vault-relative-&gt;URL rewrites, failure warnings), renderMermaidBlocks (optional mermaid-to-PNG via render hook, data/remote URL passthrough, PNG written to assets/mermaid/, warnings when disabled/no hook), and processImages full pipeline. Exported from index.ts. Added test/images.test.ts (5 tests). All 19 tests pass, typecheck + esbuild clean.</li><li>2026-11-26 07:52 Step 8 done: Implemented src/sync.ts: syncPush builds the vault site (via buildSite) into a temp staging dir, copies all output into an external static-site project folder, removes stale files tracked in a .vaultpress-manifest.json (clean mode, default true), and writes the manifest. syncPull imports .md files from an external project folder into the vault, skipping existing files unless overwrite: true. Exported from index.ts. Added test/sync.test.ts (4 tests: push copies site + search index, clean removes stale files on re-push, pull imports/skips existing, pull overwrite). All 23 tests pass, typecheck and esbuild bundle clean.</li><li>2026-11-26 07:55 Step 9 done: Implemented src/scheduler.ts: on-change/daily/weekly triggers with local state file (.vaultpress-schedule.json), vault content hashing, shouldRun decision logic, runScheduledJob dispatching build/pdf actions. Exported from index.ts. Added test/scheduler.test.ts (6 tests). All 29 tests pass, typecheck and esbuild clean.</li><li>2026-11-26 07:54 Step 9 done: Implemented src/scheduler.ts: on-change/daily/weekly triggers with local state file (.vaultpress-schedule.json), vault content hashing, shouldRun decision logic, runScheduledJob dispatching build/pdf actions. Exported from index.ts. Added test/scheduler.test.ts (6 tests). All 29 tests pass, typecheck and esbuild clean.</li><li>2026-11-26 07:55 Step 10 done: Implemented src/watch.ts: startWatch() builds the site, serves it over HTTP on 127.0.0.1 (default port 4173, port 0 = ephemeral), watches the vault with fs.watch (recursive with fallback), debounces rebuilds (default 200ms), skips _site/_pdf/node_modules/dotfiles, path-traversal-safe static file serving with MIME types and index.html fallback, plus rebuild() and close() handles. Exported from index.ts. Added test/watch.test.ts (4 tests: HTTP serving, nested pages + search index, rebuild on change, traversal safety). All 33 tests pass, typecheck and esbuild clean.</li><li>2026-11-26 07:58 Step 11 done: Built CLI (src/cli.ts) over the core API with build/serve/export/schedule subcommands, arg parsing, and graceful error handling. Wired bin entry (vaultpress -&gt; dist/cli.js), build:cli esbuild step with shebang, and README with CLI usage. Verified end-to-end on a fixture vault (build/export/schedule all work; schedule skips on unchanged vault). Added test/cli.test.ts (4 tests). Full suite: 37 tests pass, typecheck clean, esbuild bundle clean.</li><li>2026-11-26 08:02 Step 12 done: Step 12 done: Obsidian plugin wrapper in plugin/ (main.ts, settings.ts, defaults.ts, manifest.json, styles.css, esbuild.config.mjs). Thin UI over the core: commands (Build static site, Export PDF, Build current note PDF, Run scheduled job), settings tab (theme, title, draft/private toggles, output folders, schedule trigger/action), status bar item, settings persistence via loadData/saveData. Builds via <code>npm run build:plugin</code> (esbuild, obsidian external), typechecks via tsconfig.plugin.json, 3 new unit tests for settings merge (40 tests total pass), README updated with plugin install/build instructions.</li><li>2026-11-26 08:04 Step 13 done: Added test/e2e.test.ts (4 end-to-end tests over a fixture vault: full static-site build asserting pages/search index/asset copy/link rewriting, PDF HTML with TOC + page numbers, exportPdf file output, scanner classification) and .github/workflows/ci.yml (npm ci, typecheck core+plugin, tests, build on push/PR). All 44 tests pass; typecheck (core + plugin) and esbuild bundle clean.</li><li>2026-11-26 08:05 Step 14 done: Rewrote README.md with full install, CLI usage (all commands/options/examples), Obsidian plugin install/build instructions, library API usage (verified against actual signatures), and a &quot;how to turn the core into a plugin/CLI&quot; guide. Verified: 44 tests pass, typecheck clean, CLI --help output matches documented options.</li><li>2026-11-26 08:14 Tester: Built and exercised the whole project (npm test 44/44 pass, typecheck core+plugin clean, esbuild bundles clean, CLI build/export/schedule/serve all run, plugin builds). Found real defects: - Search-result links are broken for nested pages: search-index.json stores vault-relative paths (e.g. &quot;notes/hello.html&quot;) and the search JS emits them verbatim as hrefs, so from notes/hello.html the link resolves to notes/notes/hello.html (404). Verified in /tmp/site/notes/hello.html. - Per-note TOC is never rendered: builder.ts never passes noteToc to renderPage (theme.ts supports it), so the promised per-note TOC is missing from built pages. - Image pipeline is not wired into the build: builder.ts uses its own copyAssets and never calls processImages/copyLocalImages/renderMermaidBlocks, so mermaid-to-PNG and remote-upload hooks are dead code from the CLI/plugin path. - README/scanner mismatch: README says notes with no draft/private flags (absence of published) appear, but scanner.ts classifies any note without published:true as 'draft', so unflagged notes are excluded by default. - Sidebar nav omits draft/private notes even when --drafts/--private are passed: buildVaultToc filters status==='published' only, so nav and search index disagree. - findCycles only follows includes[0] per note, so cycles through a note's second include are missed. - syncPull after syncPush imports nothing (push writes .html, pull only reads .md), so the two-way sync round-trip is effectively one-way. -</li><li>2026-11-26 08:14 Reviewer: 6/10. A broad, tested TypeScript core with CLI/plugin front-ends, but several promised features are broken or unwired (search links, per-note TOC, image pipeline, sync round-trip, draft/private gating), so it is not yet a reliable recommendation over alternatives.</li><li>2026-11-26 08:16 Step 15 done: Fixed search-index hrefs: search JS now derives a prefix from the data-search-index URL and prefixes each result path, so nested pages resolve correctly; search-index.json keeps site-root-relative paths. buildVaultToc no longer filters to published-only — it renders whatever notes the caller passes, so sidebar nav/search index match the build's draft/private gating. Updated theme test and added a builder test asserting prefix-relative hrefs and root-relative index paths. 45/45 tests pass.</li><li>2026-11-26 08:18 Step 16 done: Wired image pipeline into buildSite: builder now calls processImages (copyLocalImages + remote upload hooks + mermaid-to-PNG) instead of its own copyAssets; rewriteImageSrcs resolves vault-relative paths and applies remote-upload rewrites; mermaid blocks are replaced with &lt;figure&gt;&lt;img&gt; tags using rendered/remote/data URLs; per-note TOC is passed to renderPage via extractHeadings(bodyHtml). BuildResult now includes warnings. Added a builder test covering per-note TOC + mermaid rendering. 46/46 tests pass, typecheck clean.</li><li>2026-11-26 08:20 Step 17 done: Scanner now classifies notes per README: private:true → private; draft:true or published:false → draft; otherwise published (absence of flags = published). findCycles rewritten as a proper DFS over all includes (not just includes[0]) with cycle reporting and dedup. Updated scanner/cli tests and added a cycle-through-second-include test. 47/47 tests pass, typecheck clean.</li><li>2026-11-26 08:23 Step 18 done: Step 18 done: syncPull now imports pushed HTML/assets (all files except the manifest and .json artifacts) in addition to .md, enabling a real push→pull round-trip (test added). PDF pageCount is now real: headless puppeteer/playwright path writes the PDF via page.pdf() buffer and counts /Type /Page objects; without a headless renderer pageCount is null instead of the hardcoded noteCount+2 (test added). 49/49 tests pass, typecheck clean.</li><li>2026-11-26 08:23 Reviewer: 7/10. A well-scoped, fully-checked-off plan with a coherent architecture (framework-agnostic core + thin plugin/CLI), README, and test files, but without verified code the PDF export, sync, and scheduler claims remain unproven and the plan's 'better than existing tools' assertions are largely untested.</li></ul>
+</article>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VaultPress</title>
+<style>
+:root { --vp-bg: #ffffff; --vp-fg: #1f2328; --vp-muted: #57606a; --vp-accent: #2563eb; --vp-border: #d0d7de; --vp-code-bg: #f6f8fa; --vp-header-bg: #f6f8fa; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--vp-bg); color: var(--vp-fg); line-height: 1.65; }
+.vp-layout { display: flex; max-width: 1200px; margin: 0 auto; }
+.vp-sidebar { width: 260px; flex-shrink: 0; padding: 24px 16px; border-right: 1px solid var(--vp-border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.vp-main { flex: 1; padding: 24px 40px; min-width: 0; }
+.vp-sidebar h1 { font-size: 1.1rem; margin: 0 0 16px; }
+.vp-nav a { display: block; padding: 4px 8px; color: var(--vp-fg); text-decoration: none; border-radius: 6px; font-size: 0.9rem; }
+.vp-nav a:hover { background: var(--vp-code-bg); color: var(--vp-accent); }
+.vp-toc { font-size: 0.85rem; color: var(--vp-muted); margin: 0 0 24px; padding-left: 18px; }
+.vp-toc a { color: var(--vp-muted); text-decoration: none; }
+.vp-toc a:hover { color: var(--vp-accent); }
+h1, h2, h3, h4, h5, h6 { line-height: 1.3; margin-top: 1.6em; }
+h1 { border-bottom: 1px solid var(--vp-border); padding-bottom: 0.3em; }
+code { background: var(--vp-code-bg); padding: 2px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre { background: var(--vp-code-bg); padding: 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 4px solid var(--vp-accent); margin: 0; padding: 4px 16px; color: var(--vp-muted); }
+img { max-width: 100%; border-radius: 8px; }
+a { color: var(--vp-accent); }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--vp-border); padding: 6px 10px; }
+
+:root { --vp-accent: #2563eb; }
+.vp-sidebar { background: var(--vp-header-bg); }
+</style>
+<style>
+.vp-search { margin: 0 0 16px; }
+.vp-search input { width: 100%; padding: 8px 10px; border: 1px solid var(--vp-border); border-radius: 6px; background: var(--vp-bg); color: var(--vp-fg); font-size: 0.9rem; }
+.vp-search-results { margin-top: 8px; font-size: 0.85rem; }
+.vp-search-results a { display: block; padding: 6px 8px; border-radius: 6px; text-decoration: none; color: var(--vp-fg); }
+.vp-search-results a:hover { background: var(--vp-code-bg); }
+.vp-search-results small { color: var(--vp-muted); }
+</style><script>
+(function () {
+  var input = document.getElementById('vp-search');
+  var results = document.getElementById('vp-search-results');
+  if (!input || !results) return;
+  var index = [];
+  var indexUrl = document.body.getAttribute('data-search-index') || 'search-index.json';
+  var prefix = indexUrl.replace(/search-index.json$/, '');
+  fetch(indexUrl).then(function (r) { return r.json(); }).then(function (d) { index = d; }).catch(function () {});
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  input.addEventListener('input', function () {
+    var q = input.value.trim().toLowerCase();
+    if (!q) { results.innerHTML = ''; return; }
+    var hits = index.filter(function (e) {
+      return (e.title + ' ' + e.excerpt + ' ' + e.headings.join(' ')).toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 20);
+    results.innerHTML = hits.map(function (e) {
+      return '<a href="' + esc(prefix + e.path) + '"><strong>' + esc(e.title) + '</strong><br><small>' + esc(e.excerpt) + '</small></a>';
+    }).join('') || '<p class="vp-no-results">No results</p>';
+  });
+})();
+</script>
+</head>
+<body data-search-index="search-index.json">
+<div class="vp-layout">
+<aside class="vp-sidebar"><div class="vp-search"><input id="vp-search" type="search" placeholder="Search…" aria-label="Search"><div id="vp-search-results" class="vp-search-results"></div></div><h1>VaultPress</h1><nav class="vp-nav" aria-label="Vault"><ul><li><a href="node_modules/@codemirror/state/CHANGELOG.html">CHANGELOG</a></li>
+<li><a href="node_modules/@codemirror/state/README.html">@codemirror/state [![NPM version](https://img.shields.io/npm/v/@codemirror/state.svg)](https://www.npmjs.org/package/@codemirror/state)</a></li>
+<li><a href="node_modules/@codemirror/view/CHANGELOG.html">CHANGELOG</a></li>
+<li><a href="node_modules/@codemirror/view/README.html">@codemirror/view [![NPM version](https://img.shields.io/npm/v/@codemirror/view.svg)](https://www.npmjs.org/package/@codemirror/view)</a></li>
+<li><a href="node_modules/@esbuild/linux-x64/README.html">esbuild</a></li>
+<li><a href="node_modules/@jridgewell/sourcemap-codec/README.html">@jridgewell/sourcemap-codec</a></li>
+<li><a href="node_modules/@marijn/find-cluster-break/README.html">@marijn/find-cluster-break</a></li>
+<li><a href="node_modules/@rollup/rollup-linux-x64-gnu/README.html">`@rollup/rollup-linux-x64-gnu`</a></li>
+<li><a href="node_modules/@rollup/rollup-linux-x64-musl/README.html">`@rollup/rollup-linux-x64-musl`</a></li>
+<li><a href="node_modules/@types/codemirror/README.html">Installation</a></li>
+<li><a href="node_modules/@types/estree/README.html">Installation</a></li>
+<li><a href="node_modules/@types/node/README.html">Installation</a></li>
+<li><a href="node_modules/@types/tern/README.html">Installation</a></li>
+<li><a href="node_modules/@vitest/expect/README.html">@vitest/expect</a></li>
+<li><a href="node_modules/@vitest/mocker/README.html">@vitest/mocker</a></li>
+<li><a href="node_modules/@vitest/runner/README.html">@vitest/runner</a></li>
+<li><a href="node_modules/@vitest/snapshot/README.html">@vitest/snapshot</a></li>
+<li><a href="node_modules/@vitest/spy/README.html">@vitest/spy</a></li>
+<li><a href="node_modules/assertion-error/README.html">README</a></li>
+<li><a href="node_modules/cac/README.html">The parsed options will be:</a></li>
+<li><a href="node_modules/chai/README.html">README</a></li>
+<li><a href="node_modules/check-error/README.html">README</a></li>
+<li><a href="node_modules/crelt/README.html">CRELT</a></li>
+<li><a href="node_modules/debug/README.html">debug</a></li>
+<li><a href="node_modules/deep-eql/README.html">README</a></li>
+<li><a href="node_modules/es-module-lexer/README.html">ES Module Lexer</a></li>
+<li><a href="node_modules/esbuild/LICENSE.html">LICENSE</a></li>
+<li><a href="node_modules/esbuild/README.html">esbuild</a></li>
+<li><a href="node_modules/estree-walker/README.html">estree-walker</a></li>
+<li><a href="node_modules/expect-type/README.html">expect-type</a></li>
+<li><a href="node_modules/expect-type/SECURITY.html">Security Policy</a></li>
+<li><a href="node_modules/loupe/README.html">What is loupe?</a></li>
+<li><a href="node_modules/magic-string/README.html">magic-string</a></li>
+<li><a href="node_modules/moment/CHANGELOG.html">CHANGELOG</a></li>
+<li><a href="node_modules/moment/README.html">[Moment.js](https://momentjs.com/)</a></li>
+<li><a href="node_modules/ms/license.html">license</a></li>
+<li><a href="node_modules/ms/readme.html">ms</a></li>
+<li><a href="node_modules/nanoid/README.html">Nano ID</a></li>
+<li><a href="node_modules/obsidian/CHANGELOG.html">Changelog</a></li>
+<li><a href="node_modules/obsidian/LICENSE.html">LICENSE</a></li>
+<li><a href="node_modules/obsidian/README.html">README</a></li>
+<li><a href="node_modules/pathe/README.html">🛣️ pathe</a></li>
+<li><a href="node_modules/pathval/README.html">README</a></li>
+<li><a href="node_modules/picocolors/README.html">picocolors</a></li>
+<li><a href="node_modules/postcss/README.html">PostCSS</a></li>
+<li><a href="node_modules/rollup/LICENSE.html">Rollup core license</a></li>
+<li><a href="node_modules/rollup/README.html">compile to a <script> containing a self-executing function</a></li>
+<li><a href="node_modules/siginfo/README.html">`siginfo`</a></li>
+<li><a href="node_modules/source-map-js/README.html">Source Map JS</a></li>
+<li><a href="node_modules/stackback/README.html">stackback</a></li>
+<li><a href="node_modules/std-env/README.html">std-env</a></li>
+<li><a href="node_modules/style-mod/README.html">style-mod</a></li>
+<li><a href="node_modules/style-mod/src/README.html">style-mod</a></li>
+<li><a href="node_modules/tinybench/README.html">Tinybench 🔎</a></li>
+<li><a href="node_modules/tinyexec/README.html">tinyexec 📟</a></li>
+<li><a href="node_modules/tinypool/README.html">Tinypool - the node.js worker pool 🧵</a></li>
+<li><a href="node_modules/tinyrainbow/README.html">tinyrainbow</a></li>
+<li><a href="node_modules/tinyspy/README.html">tinyspy</a></li>
+<li><a href="node_modules/typescript/README.html">TypeScript</a></li>
+<li><a href="node_modules/typescript/SECURITY.html">SECURITY</a></li>
+<li><a href="node_modules/undici-types/README.html">undici-types</a></li>
+<li><a href="node_modules/vite-node/README.html">README</a></li>
+<li><a href="node_modules/vite/LICENSE.html">Vite core license</a></li>
+<li><a href="node_modules/vite/node_modules/@esbuild/linux-x64/README.html">esbuild</a></li>
+<li><a href="node_modules/vite/node_modules/esbuild/LICENSE.html">LICENSE</a></li>
+<li><a href="node_modules/vite/node_modules/esbuild/README.html">esbuild</a></li>
+<li><a href="node_modules/vite/README.html">vite ⚡</a></li>
+<li><a href="node_modules/vitest/LICENSE.html">Vitest core license</a></li>
+<li><a href="node_modules/vitest/README.html">vitest</a></li>
+<li><a href="node_modules/w3c-keyname/README.html">W3C keyname</a></li>
+<li><a href="node_modules/why-is-node-running/README.html">why-is-node-running</a></li>
+<li><a href="README.html">VaultPress</a></li>
+<li><a href="SENTRY-LOG.html">SENTRY-LOG</a></li>
+<li><a href="SENTRY-PLAN.html">VaultPress</a></li></ul></nav></aside>
+<main class="vp-main">
+
+<article class="vp-content">
+<h1 id="vaultpress">VaultPress</h1><p>74 notes published.</p>
+</article>
+</main>
+</div>
+</body>
+</html>
